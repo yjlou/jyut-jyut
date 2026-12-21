@@ -227,6 +227,14 @@ browser.runtime.onMessage.addListener(msg => {
             showTranslation(msg as TranslationMessage, rubyPosition);
         } else if (msg.name === 'hotkey') {
             handleHotkey(msg as HotkeyMessage);
+        } else if (msg.name === 'toggle-page' && window === window.top) {
+            if (injected) {
+                stopWatching();
+                uninject();
+            } else {
+                init();
+            }
+            return Promise.resolve({ injected });
         } else if (msg.name === 'get-detection' && window === window.top) {
             const e = effective();
             return Promise.resolve({ ...detectPage(), injected, effectiveReason: e.reason, site: siteHost() });
@@ -293,6 +301,9 @@ async function autoInit() {
     applyRubyPosition((storage['rubyPosition'] as RubyPosition) ?? DEFAULTS.rubyPosition);
     globalMode = resolveInjectMode(storage);
     siteOverrides = readSiteOverrides(storage);
+    // Injected on demand (toolbar icon, shortcut, right-click) on a site without
+    // granted access: wait for the user's command instead of annotating by itself.
+    if ((globalThis as { __jyutJyutManual?: boolean }).__jyutJyutManual) return;
     applyEffectiveMode();
 }
 

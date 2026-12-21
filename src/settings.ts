@@ -106,9 +106,10 @@ export interface HotkeyMessage {
 }
 
 export type TranslateRequestMessage =
-    | { name: 'translate'; text: string }
-    | { name: 'translate-consent'; text: string }
-    | { name: 'refresh-menus'; text?: undefined };
+    | { name: 'translate'; text: string; tabId?: undefined }
+    | { name: 'translate-consent'; text: string; tabId?: undefined }
+    | { name: 'refresh-menus'; text?: undefined; tabId?: undefined }
+    | { name: 'popup-detection' | 'popup-toggle'; tabId: number; text?: undefined };
 
 /** 使用者是否已同意「把選取的文字送到 Google 翻譯」（第一次翻譯時詢問，可在設定頁撤回） */
 export const CONSENT_KEY = 'translateConsent';

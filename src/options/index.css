@@ -121,3 +121,25 @@ button {
     color: #d93025;
     font-family: inherit;
 }
+
+.welcome {
+    border-color: #0f766e;
+    border-width: 2px;
+    background: color-mix(in srgb, var(--card) 88%, #14b8a6);
+}
+
+.welcome p {
+    margin: 6px 0;
+}
+
+kbd {
+    font: 13px ui-monospace, Menlo, Consolas, monospace;
+    padding: 1px 6px;
+    border: 1px solid var(--border);
+    border-bottom-width: 2px;
+    border-radius: 5px;
+}
+
+[hidden] {
+    display: none !important;
+}

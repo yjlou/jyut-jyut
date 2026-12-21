@@ -6,8 +6,9 @@
     </head>
     <body>
         <div id="container">
+            <button id="toggle-page" type="button">標註此頁粵拼</button>
             <fieldset id="inject-mode">
-                <legend>整頁注入粵拼</legend>
+                <legend>自動標註</legend>
                 <label>
                     <input type="radio" name="injectMode" value="auto" />
                     <span><b>自動判斷</b><small>依語言標籤與內容判斷是不是粵語網頁</small></span>
@@ -18,9 +19,13 @@
                 </label>
                 <label>
                     <input type="radio" name="injectMode" value="off" />
-                    <span><b>關閉</b><small>永遠不開啟</small></span>
+                    <span><b>關閉</b><small>只在我按「標註此頁」時才標註</small></span>
                 </label>
             </fieldset>
+            <div id="perm-banner" hidden>
+                <div>自動標註需要你允許擴充功能讀取網站內容（只在你的電腦上處理，不會傳送出去）。</div>
+                <button id="perm-grant" type="button">允許</button>
+            </div>
             <div id="site-row">
                 <span id="site-label">此網站</span>
                 <select id="site-select">

@@ -117,3 +117,56 @@ consentBox.addEventListener('change', async () => {
     await browser.storage.local.set({ [CONSENT_KEY]: consentBox.checked });
     saved.textContent = '已儲存 ✓';
 });
+
+/* 網站存取權限（optional host permissions） */
+
+const ALL_SITES = { origins: ['<all_urls>'] };
+const TRANSLATE_ORIGIN = 'https://translate.googleapis.com/*';
+const allStatus = $<HTMLSpanElement>('allStatus');
+const allGrant = $<HTMLButtonElement>('allGrant');
+const allRevoke = $<HTMLButtonElement>('allRevoke');
+const siteList = $<HTMLSpanElement>('siteList');
+
+async function showPermissions() {
+    const all: boolean = await chrome.permissions.contains(ALL_SITES);
+    allStatus.textContent = all ? '✅ 已允許（粵語網頁會自動標註）' : '尚未允許（只在你按「標註此頁」時標註）';
+    allGrant.hidden = all;
+    allRevoke.hidden = !all;
+    const { origins = [] } = await chrome.permissions.getAll();
+    const sites = (origins as string[]).filter(o => o !== TRANSLATE_ORIGIN && o !== '<all_urls>');
+    siteList.replaceChildren();
+    if (!sites.length) siteList.textContent = '（無）';
+    for (const origin of sites) {
+        const host = origin.replace(/^\w+:\/\//, '').replace(/\/\*$/, '');
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = `${host} ✕`;
+        btn.title = '撤回這個網站的存取權';
+        btn.addEventListener('click', async () => {
+            await chrome.permissions.remove({ origins: [origin] });
+            showPermissions();
+        });
+        siteList.append(btn, ' ');
+    }
+}
+
+allGrant.addEventListener('click', async () => {
+    await chrome.permissions.request(ALL_SITES).catch(() => false);
+    showPermissions();
+});
+allRevoke.addEventListener('click', async () => {
+    await chrome.permissions.remove(ALL_SITES);
+    showPermissions();
+});
+chrome.permissions.onAdded.addListener(showPermissions);
+chrome.permissions.onRemoved.addListener(showPermissions);
+showPermissions();
+
+/* 第一次安裝：顯示歡迎說明 */
+if (new URLSearchParams(location.search).has('welcome')) {
+    $<HTMLElement>('welcome').hidden = false;
+    browser.commands.getAll().then(cmds => {
+        const key = cmds.find(c => c.name === 'toggle-page')?.shortcut;
+        if (key) $<HTMLElement>('welcome-key').textContent = key;
+    });
+}

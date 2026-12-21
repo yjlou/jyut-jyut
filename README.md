@@ -9,6 +9,9 @@ Jyutping on Cantonese web pages, plus Cantonese read-aloud and translation of se
 
 ## 功能
 
+- **一鍵標註（不需任何網站權限）**：工具列「標註此頁粵拼」或快捷鍵（Windows/Linux `Alt+J`，Mac `Control+J`），用 `activeTab` 只存取當下分頁。
+- **自動標註（選用）**：使用者在設定或工具列按「允許」後，以 `optional_host_permissions` 取得網站權限，再用 `chrome.scripting.registerContentScripts` 動態註冊；可只授權個別網站。
+
 - **自動判斷粵語網頁**：語言標籤為 `yue`、`zh-HK`、`zh-MO` 時開啟；`zh-TW`、`zh-CN`、`zh-Hans` 不開啟；其他情況（沒有標籤、`zh`、`en`…）看內容中粵語口語特有字是否 ≥ 5 個且 ≥ 2%。內容晚載入的網頁會持續判斷。也可設為「強迫開啟」或「關閉」。
 - **單一網站設定**：工具列視窗可設「一律開啟／一律不開啟」，並顯示本頁的判斷理由。
 - **不重複標註**：網頁已附粵拼（如「海(hoi2)」、成串拼音、`<ruby>`）時不再標註。
@@ -25,6 +28,7 @@ npm run build   # 輸出在 dist/；chrome://extensions →「載入未封裝項
 
 - 判斷邏輯：`src/content_scripts/detect.ts`
 - 翻譯目標語言清單：`src/settings.ts` 的 `LANGUAGES`
+- 內容腳本不寫在 manifest 裡，而是由 `scripts/build-content.js`（esbuild）打包成 `dist/content.js`、`content.css`，再由背景程式依需要注入或註冊。
 - 打包時會自動把 `LICENSE` 與 `THIRD_PARTY_NOTICES.txt` 放進 `dist/`（BSD-2 第 2 條要求）。
 
 ## 隱私

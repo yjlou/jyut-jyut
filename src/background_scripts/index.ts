@@ -67,6 +67,7 @@ const MENU_SPEAK = 'speak-cantonese';
 const MENU_TRANSLATE = 'translate-selection';
 
 /* Keyboard shortcuts (manifest "commands"; users change them at chrome://extensions/shortcuts) */
+const CMD_TOGGLE = 'toggle-page';
 const CMD_SPEAK = 'speak-selection';
 const CMD_TRANSLATE = 'translate-selection';
 
@@ -86,10 +87,14 @@ const translateTitle = (code: string) => `🌐 翻譯成${languageName(code)}`;
 async function buildMenus() {
     await browser.contextMenus.removeAll();
     const s = await getSettings();
-    const [speakKey, translateKey] = await Promise.all([shortcutOf(CMD_SPEAK), shortcutOf(CMD_TRANSLATE)]);
+    const [toggleKey, speakKey, translateKey] = await Promise.all([
+        shortcutOf(CMD_TOGGLE),
+        shortcutOf(CMD_SPEAK),
+        shortcutOf(CMD_TRANSLATE),
+    ]);
     browser.contextMenus.create({
         id: MENU_INJECT,
-        title: browser.i18n.getMessage('contextMenuItemDoInjectJyutping'),
+        title: withShortcut('標註／移除此頁粵拼', toggleKey),
         contexts: ['page'],
     });
     browser.contextMenus.create({ id: MENU_SPEAK, title: withShortcut('🔊 用粵語唸出來', speakKey), contexts: ['selection'] });
@@ -110,33 +115,90 @@ browser.storage.onChanged.addListener(async (changes, area) => {
     }
 });
 
-/**
- * Inject this extension's content script into a tab. Needed for tabs that were
- * open before the extension was installed / updated / reloaded: their old
- * content script is disconnected and no longer receives messages.
+/* ------------------------------------------------------------------ */
+/* Content script: on-demand injection + dynamic registration          */
+/* ------------------------------------------------------------------ */
+/*
+ * The manifest asks for NO site access at install time. The content script
+ * (dist/content.js + content.css, built by scripts/build-content.js) gets onto
+ * a page in two ways:
+ *  1. On demand, through activeTab, when the user clicks the toolbar icon,
+ *     uses the right-click menu or presses a shortcut on that tab. It is
+ *     injected in "manual" mode: it does not annotate the page by itself.
+ *  2. Automatically, on sites the user has granted access to (all sites for
+ *     「自動判斷／強迫開啟」, or a single site for 「此網站：一律開啟」), via
+ *     chrome.scripting.registerContentScripts.
  */
-async function injectContentScript(tabId: number, allFrames = true) {
-    const cs = browser.runtime.getManifest().content_scripts?.[0];
-    if (!cs?.js) return;
-    const target = { tabId, allFrames };
-    if (cs.css?.length) await chrome.scripting.insertCSS({ target, files: cs.css });
-    await chrome.scripting.executeScript({ target, files: cs.js });
+
+const CONTENT_JS = 'content.js';
+const CONTENT_CSS = 'content.css';
+const REGISTRATION_ID = 'jyut-jyut-auto';
+const TRANSLATE_ORIGIN = 'https://translate.googleapis.com/*';
+const OPTIONS_PAGE = browser.runtime.getManifest().options_ui?.page ?? 'options.html';
+
+/** Site origins the user has granted (optional host permissions). */
+async function grantedSiteOrigins(): Promise<string[]> {
+    const { origins = [] } = await chrome.permissions.getAll();
+    return (origins as string[]).filter(o => o !== TRANSLATE_ORIGIN);
 }
 
-/** Send a message to a tab; if no content script answers, inject it once and retry. */
-async function sendWithRecovery(tabId: number, msg: object, frameId?: number): Promise<boolean> {
+/** Keep the registered content script in step with the granted origins. */
+async function syncRegistration() {
+    const matches = await grantedSiteOrigins();
+    const existing = await chrome.scripting.getRegisteredContentScripts({ ids: [REGISTRATION_ID] });
+    if (existing.length) await chrome.scripting.unregisterContentScripts({ ids: [REGISTRATION_ID] });
+    if (!matches.length) return;
+    await chrome.scripting.registerContentScripts([
+        {
+            id: REGISTRATION_ID,
+            matches,
+            js: [CONTENT_JS],
+            css: [CONTENT_CSS],
+            allFrames: true,
+            runAt: 'document_end',
+            persistAcrossSessions: true,
+        },
+    ]);
+}
+
+async function injectInto(target: { tabId: number; allFrames?: boolean; frameIds?: number[] }, manual: boolean) {
+    // Tell the content script whether it was injected on demand (manual) before it starts.
+    await chrome.scripting.executeScript({
+        target,
+        func: (m: boolean) => {
+            (globalThis as { __jyutJyutManual?: boolean }).__jyutJyutManual = m;
+        },
+        args: [manual],
+    });
+    await chrome.scripting.insertCSS({ target, files: [CONTENT_CSS] });
+    await chrome.scripting.executeScript({ target, files: [CONTENT_JS] });
+}
+
+/**
+ * Inject the content script into a tab. All frames when we may; with only
+ * activeTab, cross-origin frames are off limits, so fall back to the top frame.
+ */
+async function injectContentScript(tabId: number, manual: boolean) {
+    try {
+        await injectInto({ tabId, allFrames: true }, manual);
+    } catch {
+        await injectInto({ tabId, frameIds: [0] }, manual);
+    }
+}
+
+/** Send a message to a tab; if no content script answers, inject it (manual mode) and retry. */
+async function sendWithRecovery(tabId: number, msg: object, frameId?: number): Promise<unknown> {
     const options = frameId === undefined ? undefined : { frameId };
     try {
-        await browser.tabs.sendMessage(tabId, msg, options);
-        return true;
+        return await browser.tabs.sendMessage(tabId, msg, options);
     } catch {
         try {
-            await injectContentScript(tabId);
-            await browser.tabs.sendMessage(tabId, msg, options);
-            return true;
+            await injectContentScript(tabId, true);
+            return await browser.tabs.sendMessage(tabId, msg, options);
         } catch {
-            // Pages where extensions cannot run: chrome://, Chrome Web Store, PDF viewer.
-            return false;
+            // Pages where extensions cannot run (chrome://, Web Store, PDF viewer),
+            // or no access (no user gesture and no permission for this site).
+            return undefined;
         }
     }
 }
@@ -145,13 +207,36 @@ function sendToFrame(tabId: number, frameId: number | undefined, msg: Translatio
     return sendWithRecovery(tabId, msg, frameId);
 }
 
-/* After install / update / reload, bring already-open tabs up to date. */
-browser.runtime.onInstalled.addListener(async () => {
-    const tabs = await browser.tabs.query({ url: ['http://*/*', 'https://*/*', 'file:///*'] });
+/** Inject into already-open tabs of sites we have access to (after install/update or a new grant). */
+async function injectIntoOpenTabs() {
+    if (!(await grantedSiteOrigins()).length) return;
+    const tabs = await browser.tabs.query({});
     for (const tab of tabs) {
-        if (tab.id !== undefined && !tab.discarded) injectContentScript(tab.id).catch(() => {});
+        if (tab.id === undefined || tab.discarded) continue;
+        // Fails silently on tabs we have no access to.
+        injectContentScript(tab.id, false).catch(() => {});
+    }
+}
+
+browser.runtime.onInstalled.addListener(async details => {
+    await syncRegistration().catch(() => {});
+    await injectIntoOpenTabs();
+    if (details.reason === 'install') {
+        browser.tabs.create({ url: browser.runtime.getURL(OPTIONS_PAGE) + '?welcome=1' });
     }
 });
+browser.runtime.onStartup.addListener(() => syncRegistration().catch(() => {}));
+chrome.permissions.onAdded.addListener(async () => {
+    await syncRegistration();
+    await injectIntoOpenTabs();
+});
+chrome.permissions.onRemoved.addListener(() => syncRegistration());
+
+
+/** 標註／移除目前網頁的粵拼（工具列按鈕、Alt+J、右鍵選單）。 */
+function togglePage(tabId: number) {
+    return sendWithRecovery(tabId, { name: 'toggle-page' }, 0);
+}
 
 async function runTranslation(tabId: number, frameId: number | undefined, text: string) {
     if (!text) return;
@@ -184,7 +269,7 @@ browser.contextMenus.onClicked.addListener(async (info, tab) => {
     const text = (info.selectionText ?? '').trim();
 
     if (info.menuItemId === MENU_INJECT) {
-        sendWithRecovery(tabId, { name: 'do-inject-jyutping' });
+        togglePage(tabId);
     } else if (info.menuItemId === MENU_SPEAK) {
         speak(text);
     } else if (info.menuItemId === MENU_TRANSLATE) {
@@ -195,9 +280,14 @@ browser.contextMenus.onClicked.addListener(async (info, tab) => {
 /* Hotkeys: ask every frame of the tab; the frame that holds the selection answers
    with a 'speak' or 'translate' message (handled below). */
 browser.commands.onCommand.addListener(async (command, tab) => {
-    const action = command === CMD_SPEAK ? 'speak' : command === CMD_TRANSLATE ? 'translate' : null;
     const tabId = tab?.id ?? (await browser.tabs.query({ active: true, currentWindow: true }))[0]?.id;
-    if (!action || tabId === undefined) return;
+    if (tabId === undefined) return;
+    if (command === CMD_TOGGLE) {
+        togglePage(tabId);
+        return;
+    }
+    const action = command === CMD_SPEAK ? 'speak' : command === CMD_TRANSLATE ? 'translate' : null;
+    if (!action) return;
     const msg: HotkeyMessage = { name: 'hotkey', action };
     sendWithRecovery(tabId, msg);
 });
@@ -216,6 +306,11 @@ browser.runtime.onMessage.addListener((msg: unknown, sender) => {
         browser.storage.local.set({ [CONSENT_KEY]: true }).then(() => runTranslation(tabId, sender.frameId, m.text));
     } else if (m.name === 'refresh-menus') {
         buildMenus();
+    } else if (m.name === 'popup-detection' && typeof m.tabId === 'number') {
+        // The popup was opened (activeTab granted): make sure the page can answer.
+        return sendWithRecovery(m.tabId, { name: 'get-detection' }, 0);
+    } else if (m.name === 'popup-toggle' && typeof m.tabId === 'number') {
+        return togglePage(m.tabId);
     }
     return undefined;
 });

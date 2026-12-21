@@ -1,12 +1,16 @@
 # 閱粵伴讀（Jyut Jyut）隱私權政策 / Privacy Policy
 
-最後更新 / Last updated: 2026-12-20
+最後更新 / Last updated: 2026-12-20（v2.1.0）
 
 ## 中文
 
 閱粵伴讀（以下稱「本擴充功能」）重視你的隱私。本政策說明本擴充功能處理哪些資料、如何處理。
 
 **我們不收集個人資料。** 本擴充功能沒有帳號、沒有伺服器、沒有廣告，也沒有任何分析或追蹤程式。
+
+**網站存取權限**
+- 安裝時，本擴充功能不要求讀取任何網站。只有在你點工具列按鈕、使用右鍵選單或快捷鍵時，才會存取當下那一個分頁（Chrome 的 activeTab 權限）。
+- 「自動標註」需要你另外按「允許」授權（全部網站或個別網站），可隨時在設定頁撤回。
 
 **在你的電腦上處理的資料**
 - 網頁內容：為了判斷網頁是不是粵語網頁、並在漢字上標註粵拼，本擴充功能會在你的瀏覽器內讀取網頁文字。這些內容不會被傳送或保存。
@@ -30,6 +34,10 @@
 Jyut Jyut ("the extension") respects your privacy. This policy explains what data the extension handles and how.
 
 **We do not collect personal data.** The extension has no accounts, no servers, no ads, and no analytics or tracking.
+
+**Site access**
+- At install the extension requests no access to any website. It touches only the current tab, and only when you click the toolbar button, use the right-click menu or press a shortcut (Chrome's activeTab permission).
+- Automatic annotation requires your separate permission (all sites or individual sites), which you can withdraw at any time on the settings page.
 
 **Data processed on your computer**
 - Page content: to decide whether a page is Cantonese and to annotate characters with Jyutping, the extension reads page text inside your browser. It is never transmitted or stored.

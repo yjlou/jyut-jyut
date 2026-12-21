@@ -231,3 +231,59 @@ rt {
     color: var(--text-color);
     background-color: var(--bg-color);
 }
+
+#toggle-page {
+    display: block;
+    width: 100%;
+    margin: 0 0 0.75em;
+    padding: 0.5em;
+    font: inherit;
+    font-weight: 600;
+    color: #fff;
+    background-color: #0f766e;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+#toggle-page:hover {
+    background-color: #115e59;
+}
+
+#toggle-page:disabled {
+    background-color: grey;
+    cursor: default;
+}
+
+#perm-banner {
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+    margin: -0.25em 0 0.75em;
+    padding: 0.5em 0.6em;
+    font-size: 0.72em;
+    line-height: 1.5;
+    border-radius: 6px;
+    background-color: rgba(251, 191, 36, 0.2);
+    max-width: 23em;
+}
+
+#perm-banner[hidden] {
+    display: none;
+}
+
+#perm-banner button {
+    flex: none;
+    font: inherit;
+    font-weight: 600;
+    padding: 0.3em 0.9em;
+    color: #fff;
+    background-color: #0f766e;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+[hidden] {
+    display: none !important;
+}

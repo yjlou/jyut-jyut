@@ -1,7 +1,7 @@
 {
     "manifest_version": 3,
     "name": "__MSG_extensionName__",
-    "version": "2.0.0",
+    "version": "2.1.0",
     "description": "__MSG_extensionDescription__",
     "icons": {
         "16": "icons/16.png",
@@ -10,23 +10,12 @@
         "96": "icons/96.png",
         "128": "icons/128.png"
     },
-    "content_scripts": [
-        {
-            "matches": [
-                "<all_urls>"
-            ],
-            "js": [
-                "src/content_scripts/index.ts"
-            ],
-            "all_frames": true,
-            "run_at": "document_end"
-        }
-    ],
     "background": {
         "service_worker": "src/background_scripts/index.ts",
         "type": "module"
     },
     "permissions": [
+        "activeTab",
         "contextMenus",
         "storage",
         "tts",
@@ -43,13 +32,20 @@
         "default_popup": "src/popup/index.html"
     },
     "host_permissions": [
-        "<all_urls>"
+        "https://translate.googleapis.com/*"
     ],
     "options_ui": {
         "page": "src/options/index.html",
         "open_in_tab": true
     },
     "commands": {
+        "toggle-page": {
+            "suggested_key": {
+                "default": "Alt+J",
+                "mac": "MacCtrl+J"
+            },
+            "description": "在目前網頁標註／移除粵拼"
+        },
         "speak-selection": {
             "suggested_key": {
                 "default": "Alt+S",
@@ -64,5 +60,8 @@
             },
             "description": "翻譯選取的文字"
         }
-    }
+    },
+    "optional_host_permissions": [
+        "<all_urls>"
+    ]
 }
