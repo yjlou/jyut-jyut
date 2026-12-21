@@ -35,5 +35,5 @@ jobs:
                   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
               run: |
                   cd dist
-                  zip -r inject-jyutping.zip *
-                  gh release upload ${{ github.ref_name }} inject-jyutping.zip --clobber
+                  zip -r jyut-jyut.zip *
+                  gh release upload ${{ github.ref_name }} jyut-jyut.zip --clobber

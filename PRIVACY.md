@@ -23,7 +23,7 @@
 移除本擴充功能時，Chrome 會一併刪除它儲存在你瀏覽器中的所有設定。
 
 **聯絡方式**
-如有任何問題，請在 GitHub 專案頁提出 Issue，或寄信至：〔你的聯絡 email〕
+如有任何問題，請在 GitHub 專案頁提出 Issue，或寄信至：yclo@muse.ai
 
 ## English
 
@@ -46,4 +46,4 @@ Jyut Jyut ("the extension") respects your privacy. This policy explains what dat
 Uninstalling the extension removes all settings it stored in your browser.
 
 **Contact**
-Open an issue on the GitHub project page, or email: [your contact email]
+Open an issue on the GitHub project page, or email: yclo@muse.ai
