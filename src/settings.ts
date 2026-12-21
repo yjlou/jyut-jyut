@@ -28,6 +28,15 @@ export function readSiteOverrides(stored: Record<string, unknown>): SiteOverride
     return v && typeof v === 'object' ? (v as SiteOverrides) : {};
 }
 
+/** 已經提示過「這個網站看起來是粵語網頁」的網站：popup 按「不用了」／網頁上提示過一次。 */
+export const AUTO_PROMPT_DISMISSED = 'autoPromptDismissed';
+export const AUTO_HINT_SHOWN = 'autoHintShown';
+
+export function readHostSet(stored: Record<string, unknown>, key: string): Record<string, true> {
+    const v = stored[key];
+    return v && typeof v === 'object' ? (v as Record<string, true>) : {};
+}
+
 export interface Settings {
     /** 粵拼顯示在漢字上方 (over) 或下方 (under) */
     rubyPosition: RubyPosition;

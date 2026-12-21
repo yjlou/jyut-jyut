@@ -2,7 +2,7 @@ import './guard';
 import browser from 'webextension-polyfill';
 
 import MessageManager from '../MessageManager';
-import { DEFAULTS, readSiteOverrides, resolveInjectMode, type InjectMode, type SiteOverrides, type HotkeyMessage, type RubyPosition, type TranslationMessage } from '../settings';
+import { AUTO_HINT_SHOWN, AUTO_PROMPT_DISMISSED, DEFAULTS, readHostSet, readSiteOverrides, resolveInjectMode, type InjectMode, type SiteOverrides, type HotkeyMessage, type RubyPosition, type TranslationMessage } from '../settings';
 import { countExistingJyutping, decide, hasInlineJyutping, readPageLangTags, samplePageText, type Detection } from './detect';
 import { showToast, showTranslation } from './translationPopup';
 import './index.css';
@@ -233,6 +233,7 @@ browser.runtime.onMessage.addListener(msg => {
                 uninject();
             } else {
                 init();
+                maybeHintAutoAnnotate();
             }
             return Promise.resolve({ injected });
         } else if (msg.name === 'get-detection' && window === window.top) {
@@ -261,6 +262,25 @@ function getSelectedText(): string {
 }
 
 /** 快捷鍵：每個 frame 都會收到，只有焦點所在、且有選取文字的 frame 處理。 */
+/**
+ * 使用者手動標註了一個看起來是粵語的網頁，而這個網站還沒開自動標註：
+ * 在網頁上提示一次（每個網站只提示一次）。網頁無法直接請求權限，所以只能
+ * 請使用者點工具列圖示。
+ */
+async function maybeHintAutoAnnotate() {
+    const manual = (globalThis as { __jyutJyutManual?: boolean }).__jyutJyutManual;
+    if (!manual || globalMode === 'off') return;
+    const host = siteHost();
+    if (!host || siteOverrides[host]) return;
+    const stored = await browser.storage.local.get([AUTO_HINT_SHOWN, AUTO_PROMPT_DISMISSED]);
+    const shown = readHostSet(stored, AUTO_HINT_SHOWN);
+    if (shown[host] || readHostSet(stored, AUTO_PROMPT_DISMISSED)[host]) return;
+    if (!detectPage().inject) return;
+    shown[host] = true;
+    await browser.storage.local.set({ [AUTO_HINT_SHOWN]: shown });
+    showToast('這個網站看起來是粵語網頁。想以後打開就自動標上粵拼？點工具列的「閱粵伴讀」圖示，按「自動標註這個網站」。', 7000);
+}
+
 /* ---------- 為選取的文字標註粵拼（Alt+R／右鍵）；再按一次移除 ---------- */
 
 const SKIP_PARENTS = new Set(['RUBY', 'RT', 'SCRIPT', 'STYLE', 'TEXTAREA', 'OPTION', 'NOSCRIPT']);

@@ -1,6 +1,13 @@
 import browser from 'webextension-polyfill';
 
-import { readSiteOverrides, resolveInjectMode, type InjectMode, type SiteOverride } from '../settings';
+import {
+    AUTO_PROMPT_DISMISSED,
+    readHostSet,
+    readSiteOverrides,
+    resolveInjectMode,
+    type InjectMode,
+    type SiteOverride,
+} from '../settings';
 import './index.css';
 
 declare const chrome: any;
@@ -9,6 +16,8 @@ const i = browser.i18n.getMessage;
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
 const togglePageButton = $<HTMLButtonElement>('toggle-page');
+const autoSuggest = $<HTMLDivElement>('auto-suggest');
+const autoSuggestText = $<HTMLDivElement>('auto-suggest-text');
 const permBanner = $<HTMLDivElement>('perm-banner');
 const permGrant = $<HTMLButtonElement>('perm-grant');
 const siteRow = $<HTMLDivElement>('site-row');
@@ -45,6 +54,30 @@ togglePageButton.addEventListener('click', async () => {
     await browser.runtime.sendMessage({ name: 'popup-toggle', tabId });
     setTimeout(showPageDetection, 150);
 });
+
+/* ---------- 建議：這個網站看起來是粵語網頁 → 只為這個網站開自動標註 ---------- */
+
+$<HTMLButtonElement>('auto-suggest-yes').addEventListener('click', async () => {
+    if (!siteOrigin) return;
+    // One site only. If the mode is 「關閉」 the suggestion is never shown.
+    const granted = await requestAccess([siteOrigin]);
+    if (granted) autoSuggest.hidden = true;
+    setTimeout(showPageDetection, 300);
+});
+
+$<HTMLButtonElement>('auto-suggest-no').addEventListener('click', async () => {
+    const dismissed = readHostSet(await browser.storage.local.get(AUTO_PROMPT_DISMISSED), AUTO_PROMPT_DISMISSED);
+    dismissed[siteHost] = true;
+    await browser.storage.local.set({ [AUTO_PROMPT_DISMISSED]: dismissed });
+    autoSuggest.hidden = true;
+});
+
+async function updateAutoSuggest(d: PageDetection, siteAccess: boolean) {
+    const dismissed = readHostSet(await browser.storage.local.get(AUTO_PROMPT_DISMISSED), AUTO_PROMPT_DISMISSED);
+    const show = !!siteHost && !siteAccess && d.inject && mode !== 'off' && !(await currentOverride()) && !dismissed[siteHost];
+    autoSuggestText.textContent = `這個網站看起來是粵語網頁（${d.reason}）。要以後打開就自動標上粵拼嗎？`;
+    autoSuggest.hidden = !show;
+}
 
 /* ---------- 自動標註模式 ---------- */
 
@@ -127,6 +160,7 @@ async function showPageDetection() {
     siteRow.hidden = !siteHost;
     siteLabel.textContent = `此網站（${siteHost}）`;
     const auto = await hasSite();
+    await updateAutoSuggest(d, auto);
     const tags = d.tags.length ? d.tags.join('、') : '（無）';
     const now = d.injected
         ? '✅ 已標粵拼'

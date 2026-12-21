@@ -287,3 +287,38 @@ rt {
 [hidden] {
     display: none !important;
 }
+
+#auto-suggest {
+    margin: 0 0 0.75em;
+    padding: 0.6em 0.7em;
+    font-size: 0.78em;
+    line-height: 1.55;
+    border: 1px solid #14b8a6;
+    border-radius: 8px;
+    background-color: rgba(20, 184, 166, 0.1);
+    max-width: 22em;
+}
+
+#auto-suggest .actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5em;
+    margin-top: 0.5em;
+}
+
+#auto-suggest button {
+    font: inherit;
+    padding: 0.3em 0.8em;
+    border-radius: 5px;
+    cursor: pointer;
+    border: 1px solid rgba(127, 127, 127, 0.4);
+    background: transparent;
+    color: var(--text-color);
+}
+
+#auto-suggest #auto-suggest-yes {
+    font-weight: 600;
+    color: #fff;
+    background-color: #0f766e;
+    border-color: #0f766e;
+}

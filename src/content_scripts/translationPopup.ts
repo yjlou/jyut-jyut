@@ -198,7 +198,7 @@ export function showTranslation(msg: TranslationMessage, rubyPosition: RubyPosit
 }
 
 /** 簡短提示（例如按了快捷鍵但沒有選取文字），1.8 秒後自動消失。 */
-export function showToast(text: string) {
+export function showToast(text: string, durationMs = 1800) {
     const toastHost = document.createElement('inject-jyutping-toast');
     const shadow = toastHost.attachShadow({ mode: 'closed' });
     const style = el(
@@ -208,9 +208,9 @@ export function showToast(text: string) {
         div { position: fixed; z-index: 2147483647; left: 50%; bottom: 32px; transform: translateX(-50%);
               padding: 8px 16px; border-radius: 8px; background: rgba(32,33,36,.92); color: #fff;
               font: 14px/1.5 system-ui, -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif;
-              box-shadow: 0 4px 16px rgba(0,0,0,.2); }`
+              box-shadow: 0 4px 16px rgba(0,0,0,.2); max-width: min(520px, calc(100vw - 48px)); }`
     );
     shadow.append(style, el('div', undefined, text));
     document.documentElement.append(toastHost);
-    setTimeout(() => toastHost.remove(), 1800);
+    setTimeout(() => toastHost.remove(), durationMs);
 }
