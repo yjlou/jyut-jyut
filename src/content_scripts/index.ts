@@ -90,7 +90,7 @@ const toneReplacements: Record<string, string> = {
 
 const regex = /[1-6]/g;
 
-async function convertText(node: Node) {
+async function convertText(node: Node, force = false) {
     const conversionResults = await mm.sendMessage('convert', node.nodeValue || '');
     const newNodes = document.createDocumentFragment();
     for (const [k, v] of conversionResults) {
@@ -103,7 +103,7 @@ async function convertText(node: Node) {
             newNodes.appendChild(makeRuby(k, processedV));
         }
     }
-    if (injected && node.isConnected) {
+    if ((injected || force) && node.isConnected) {
         node.parentNode?.replaceChild(newNodes, node);
     }
 }
@@ -261,10 +261,84 @@ function getSelectedText(): string {
 }
 
 /** 快捷鍵：每個 frame 都會收到，只有焦點所在、且有選取文字的 frame 處理。 */
+/* ---------- 為選取的文字標註粵拼（Alt+R／右鍵）；再按一次移除 ---------- */
+
+const SKIP_PARENTS = new Set(['RUBY', 'RT', 'SCRIPT', 'STYLE', 'TEXTAREA', 'OPTION', 'NOSCRIPT']);
+
+function annotateSelection() {
+    const active = document.activeElement;
+    if (active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement) {
+        showToast('輸入框裡的文字無法標註粵拼');
+        return;
+    }
+    const sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0 || sel.isCollapsed) {
+        showToast('請先選取要標註粵拼的文字');
+        return;
+    }
+    const range = sel.getRangeAt(0);
+
+    // Already annotated inside the selection → remove (toggle off).
+    const existing = Array.from(document.querySelectorAll('ruby.inject-jyutping')).filter(r => range.intersectsNode(r));
+    if (existing.length) {
+        const parents = new Set<Node>();
+        for (const ruby of existing) {
+            const parent = ruby.parentNode;
+            if (!parent) continue;
+            parent.replaceChild(document.createTextNode(ruby.textContent ?? ''), ruby);
+            parents.add(parent);
+        }
+        parents.forEach(p => p.normalize());
+        sel.removeAllRanges();
+        return;
+    }
+
+    // Split partially selected text nodes so only the selected characters are annotated.
+    let sc = range.startContainer;
+    let so = range.startOffset;
+    let ec = range.endContainer;
+    const eo = range.endOffset;
+    if (ec.nodeType === Node.TEXT_NODE && eo < (ec as Text).length) (ec as Text).splitText(eo);
+    if (sc.nodeType === Node.TEXT_NODE && so > 0) {
+        const rest = (sc as Text).splitText(so);
+        if (ec === sc) ec = rest;
+        sc = rest;
+        so = 0;
+    }
+    range.setStart(sc, so);
+    range.setEnd(ec, ec.nodeType === Node.TEXT_NODE ? (ec as Text).length : eo);
+
+    const targets: Text[] = [];
+    const root = range.commonAncestorContainer;
+    const consider = (n: Node) => {
+        const parent = n.parentElement;
+        if (!parent || SKIP_PARENTS.has(parent.nodeName) || parent.isContentEditable) return;
+        if (parent.closest('ruby')) return;
+        const text = n.nodeValue ?? '';
+        if (hasHanChar(text) && !hasInlineJyutping(text) && range.intersectsNode(n)) targets.push(n as Text);
+    };
+    if (root.nodeType === Node.TEXT_NODE) {
+        consider(root);
+    } else {
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        while (walker.nextNode()) consider(walker.currentNode);
+    }
+    if (!targets.length) {
+        showToast('選取的文字裡沒有可以標註的漢字');
+        return;
+    }
+    sel.removeAllRanges();
+    targets.forEach(t => convertText(t, true));
+}
+
 function handleHotkey(msg: HotkeyMessage) {
     if (!document.hasFocus()) return;
     // In the top frame, if focus is inside an iframe, let that iframe handle it.
     if (window === window.top && document.activeElement instanceof HTMLIFrameElement) return;
+    if (msg.action === 'annotate') {
+        annotateSelection();
+        return;
+    }
     const text = getSelectedText();
     if (!text) {
         showToast(msg.action === 'speak' ? '請先選取要唸出來的文字' : '請先選取要翻譯的文字');

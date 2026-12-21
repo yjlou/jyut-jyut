@@ -59,7 +59,7 @@ section {
 }
 
 .name {
-    width: 80px;
+    width: 100px;
     color: var(--muted);
 }
 
@@ -93,7 +93,7 @@ button {
 .preview {
     font-size: 26px;
     line-height: 2.4;
-    padding-left: 92px;
+    padding-left: 112px;
 }
 
 .preview rt {

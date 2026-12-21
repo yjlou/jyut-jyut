@@ -102,7 +102,7 @@ export interface SpeakMessage {
 
 export interface HotkeyMessage {
     name: 'hotkey';
-    action: 'speak' | 'translate';
+    action: 'speak' | 'translate' | 'annotate';
 }
 
 export type TranslateRequestMessage =

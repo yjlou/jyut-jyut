@@ -1,7 +1,7 @@
 {
     "manifest_version": 3,
     "name": "__MSG_extensionName__",
-    "version": "2.1.0",
+    "version": "2.2.0",
     "description": "__MSG_extensionDescription__",
     "icons": {
         "16": "icons/16.png",
@@ -45,6 +45,13 @@
                 "mac": "MacCtrl+J"
             },
             "description": "在目前網頁標註／移除粵拼"
+        },
+        "annotate-selection": {
+            "suggested_key": {
+                "default": "Alt+R",
+                "mac": "MacCtrl+R"
+            },
+            "description": "為選取的文字標註／移除粵拼"
         },
         "speak-selection": {
             "suggested_key": {

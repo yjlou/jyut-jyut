@@ -63,11 +63,13 @@ async function translate(text: string): Promise<string> {
 /* Context menus */
 
 const MENU_INJECT = 'do-inject-jyutping';
+const MENU_ANNOTATE = 'annotate-selection';
 const MENU_SPEAK = 'speak-cantonese';
 const MENU_TRANSLATE = 'translate-selection';
 
 /* Keyboard shortcuts (manifest "commands"; users change them at chrome://extensions/shortcuts) */
 const CMD_TOGGLE = 'toggle-page';
+const CMD_ANNOTATE = 'annotate-selection';
 const CMD_SPEAK = 'speak-selection';
 const CMD_TRANSLATE = 'translate-selection';
 
@@ -87,8 +89,9 @@ const translateTitle = (code: string) => `🌐 翻譯成${languageName(code)}`;
 async function buildMenus() {
     await browser.contextMenus.removeAll();
     const s = await getSettings();
-    const [toggleKey, speakKey, translateKey] = await Promise.all([
+    const [toggleKey, annotateKey, speakKey, translateKey] = await Promise.all([
         shortcutOf(CMD_TOGGLE),
+        shortcutOf(CMD_ANNOTATE),
         shortcutOf(CMD_SPEAK),
         shortcutOf(CMD_TRANSLATE),
     ]);
@@ -96,6 +99,11 @@ async function buildMenus() {
         id: MENU_INJECT,
         title: withShortcut('標註／移除此頁粵拼', toggleKey),
         contexts: ['page'],
+    });
+    browser.contextMenus.create({
+        id: MENU_ANNOTATE,
+        title: withShortcut('🔤 為選取文字標註／移除粵拼', annotateKey),
+        contexts: ['selection'],
     });
     browser.contextMenus.create({ id: MENU_SPEAK, title: withShortcut('🔊 用粵語唸出來', speakKey), contexts: ['selection'] });
     browser.contextMenus.create({
@@ -270,6 +278,9 @@ browser.contextMenus.onClicked.addListener(async (info, tab) => {
 
     if (info.menuItemId === MENU_INJECT) {
         togglePage(tabId);
+    } else if (info.menuItemId === MENU_ANNOTATE) {
+        const msg: HotkeyMessage = { name: 'hotkey', action: 'annotate' };
+        sendWithRecovery(tabId, msg, info.frameId);
     } else if (info.menuItemId === MENU_SPEAK) {
         speak(text);
     } else if (info.menuItemId === MENU_TRANSLATE) {
@@ -286,7 +297,8 @@ browser.commands.onCommand.addListener(async (command, tab) => {
         togglePage(tabId);
         return;
     }
-    const action = command === CMD_SPEAK ? 'speak' : command === CMD_TRANSLATE ? 'translate' : null;
+    const action =
+        command === CMD_SPEAK ? 'speak' : command === CMD_TRANSLATE ? 'translate' : command === CMD_ANNOTATE ? 'annotate' : null;
     if (!action) return;
     const msg: HotkeyMessage = { name: 'hotkey', action };
     sendWithRecovery(tabId, msg);

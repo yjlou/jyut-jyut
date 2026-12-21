@@ -168,5 +168,7 @@ if (new URLSearchParams(location.search).has('welcome')) {
     browser.commands.getAll().then(cmds => {
         const key = cmds.find(c => c.name === 'toggle-page')?.shortcut;
         if (key) $<HTMLElement>('welcome-key').textContent = key;
+        const annotateKey = cmds.find(c => c.name === 'annotate-selection')?.shortcut;
+        if (annotateKey) $<HTMLElement>('welcome-key-annotate').textContent = annotateKey;
     });
 }

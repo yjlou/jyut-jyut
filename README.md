@@ -10,6 +10,7 @@ Jyutping on Cantonese web pages, plus Cantonese read-aloud and translation of se
 ## 功能
 
 - **一鍵標註（不需任何網站權限）**：工具列「標註此頁粵拼」或快捷鍵（Windows/Linux `Alt+J`，Mac `Control+J`），用 `activeTab` 只存取當下分頁。
+- **只標選取的字**：選取後按 `Alt+R`（Mac `Control+R`）或右鍵，只為選取的字標粵拼，再按一次移除。（預設不用 `Alt+E`：在 Windows／Linux 它是 Chrome 開啟選單的快捷鍵。）
 - **自動標註（選用）**：使用者在設定或工具列按「允許」後，以 `optional_host_permissions` 取得網站權限，再用 `chrome.scripting.registerContentScripts` 動態註冊；可只授權個別網站。
 
 - **自動判斷粵語網頁**：語言標籤為 `yue`、`zh-HK`、`zh-MO` 時開啟；`zh-TW`、`zh-CN`、`zh-Hans` 不開啟；其他情況（沒有標籤、`zh`、`en`…）看內容中粵語口語特有字是否 ≥ 5 個且 ≥ 2%。內容晚載入的網頁會持續判斷。也可設為「強迫開啟」或「關閉」。
