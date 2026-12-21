@@ -19,7 +19,7 @@ Read Cantonese on the web with Jyutping. Annotate a page or just the text you se
 | 想做什麼 | 怎麼做 | Windows / Linux | Mac |
 |---|---|---|---|
 | 整頁標上粵拼（再按一次移除） | 點工具列圖示 →「標註此頁粵拼」，或在網頁上按右鍵 | `Alt+J` | `Control+J` |
-| 只為選取的字標粵拼（再按一次移除） | 選取文字 → 右鍵「為選取文字標註／移除粵拼」 | `Alt+R` | `Control+R` |
+| 只為選取的字標粵拼（再按一次移除） | 選取文字 → 右鍵「為選取文字標註／移除粵拼」 | `Alt+Q` | `Control+Q` |
 | 用粵語唸出選取的文字 | 選取文字 → 右鍵「用粵語唸出來」 | `Alt+S` | `Control+S` |
 | 翻譯選取的文字 | 選取文字 → 右鍵「翻譯成…」 | `Alt+W` | `Control+W` |
 

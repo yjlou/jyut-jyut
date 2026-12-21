@@ -281,7 +281,7 @@ async function maybeHintAutoAnnotate() {
     showToast('這個網站看起來是粵語網頁。想以後打開就自動標上粵拼？點工具列的「閱粵伴讀」圖示，按「自動標註這個網站」。', 7000);
 }
 
-/* ---------- 為選取的文字標註粵拼（Alt+R／右鍵）；再按一次移除 ---------- */
+/* ---------- 為選取的文字標註粵拼（Alt+Q／右鍵）；再按一次移除 ---------- */
 
 const SKIP_PARENTS = new Set(['RUBY', 'RT', 'SCRIPT', 'STYLE', 'TEXTAREA', 'OPTION', 'NOSCRIPT']);
 
