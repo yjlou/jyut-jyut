@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+    <head>
+        <meta charset="utf-8" />
+        <title>閱粵伴讀｜設定</title>
+        <link rel="stylesheet" href="./index.css" />
+        <script type="module" src="./index.ts" defer></script>
+    </head>
+    <body>
+        <main>
+            <h1>閱粵伴讀｜設定</h1>
+            <p class="hint">變更會自動儲存。</p>
+
+            <section>
+                <h2>粵拼顯示</h2>
+                <div class="field">
+                    <span class="name">粵拼位置</span>
+                    <label><input type="radio" name="rubyPosition" value="over" /> 文字上方</label>
+                    <label><input type="radio" name="rubyPosition" value="under" /> 文字下方</label>
+                </div>
+                <div class="preview" lang="yue">
+                    <ruby>學<rt>hok6</rt></ruby><ruby>廣<rt>gwong2</rt></ruby><ruby>東<rt>dung1</rt></ruby><ruby>話<rt>waa2</rt></ruby>
+                </div>
+            </section>
+
+            <section>
+                <h2>翻譯（右鍵選單「翻譯成…」）</h2>
+                <div class="field">
+                    <label class="name" for="targetLang">翻譯成</label>
+                    <select id="targetLang"></select>
+                </div>
+                <div class="field">
+                    <label class="name" for="sourceLang">原文語言</label>
+                    <select id="sourceLang">
+                        <option value="yue">粵語（建議，口語粵文較準）</option>
+                        <option value="auto">自動偵測</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <span class="name">資料傳送</span>
+                    <label><input type="checkbox" id="translateConsent" /> 允許把選取的文字送到 Google 翻譯</label>
+                </div>
+                <p class="hint">只有在你使用翻譯功能時，選取的文字才會送到 Google 翻譯；不需要 API 金鑰。取消勾選後，下次翻譯前會再次詢問。</p>
+            </section>
+
+            <section>
+                <h2>朗讀（右鍵選單「用粵語唸出來」）</h2>
+                <div class="field">
+                    <label class="name" for="ttsVoice">語音</label>
+                    <select id="ttsVoice"></select>
+                </div>
+                <div class="field">
+                    <label class="name" for="ttsRate">語速</label>
+                    <input id="ttsRate" type="range" min="0.5" max="1.5" step="0.05" />
+                    <output id="ttsRateValue"></output>
+                </div>
+                <div class="field">
+                    <span class="name"></span>
+                    <input id="ttsSample" type="text" value="你好，我而家學緊廣東話。" />
+                    <button id="ttsTest" type="button">🔊 試聽</button>
+                </div>
+                <p class="hint" id="voiceHint"></p>
+            </section>
+
+            <section>
+                <h2>快捷鍵</h2>
+                <div class="field">
+                    <span class="name">唸出來</span>
+                    <kbd id="key-speak-selection" class="key"></kbd>
+                </div>
+                <div class="field">
+                    <span class="name">翻譯</span>
+                    <kbd id="key-translate-selection" class="key"></kbd>
+                </div>
+                <div class="field">
+                    <span class="name"></span>
+                    <button id="editShortcuts" type="button">⌨️ 變更快捷鍵…</button>
+                </div>
+                <p class="hint">
+                    快捷鍵由 Chrome 統一管理，會開啟 Chrome 的「鍵盤快速鍵」頁面。必須包含 Ctrl 或 Alt（Mac 為 ⌘、⌥ 或 ⌃）。
+                    若顯示「未設定」，通常是和其他擴充功能撞鍵，請到該頁面手動指定。
+                </p>
+            </section>
+
+            <p id="saved" class="saved" aria-live="polite"></p>
+        </main>
+    </body>
+</html>

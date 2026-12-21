@@ -1,7 +1,7 @@
 {
-    "name": "inject-jyutping",
-    "version": "0.5.1",
-    "description": "A browser extension that adds Cantonese pronunciation (Jyutping) on Chinese characters",
+    "name": "jyut-jyut",
+    "version": "2.0.0",
+    "description": "Jyut Jyut: Jyutping on Cantonese web pages, read-aloud and translation (fork of CanCLID/inject-jyutping)",
     "type": "module",
     "scripts": {
         "clear": "rimraf dist .parcel-cache",
@@ -9,8 +9,9 @@
         "start": "parcel watch manifest.json --config @parcel/config-webextension --host localhost",
         "prebuild": "npm run lint && npm run clear",
         "build": "parcel build manifest.json --config @parcel/config-webextension --no-source-maps --no-cache",
-        "postbuild": "node scripts/replace-surrogates.js && node scripts/patch-manifest.js",
-        "lint": "tsc -p tsconfig.json"
+        "postbuild": "node scripts/replace-surrogates.js && node scripts/copy-licenses.js",
+        "lint": "tsc -p tsconfig.json",
+        "build:firefox": "npm run build && node scripts/patch-manifest.js"
     },
     "dependencies": {
         "to-jyutping": "3.1.1",

@@ -1,37 +1,36 @@
-<h1>Inject Jyutping <ruby>幫<rt>bong1</rt></ruby> <ruby>漢<rt>hon3</rt></ruby> <ruby>字<rt>zi6</rt></ruby> <ruby>標<rt>biu1</rt></ruby> <ruby>粵<rt>jyut6</rt></ruby> <ruby>拼<rt>ping3</rt></ruby></h1>
+# 閱粵伴讀 Jyut Jyut
 
-呢個係一個可以幫網頁上面嘅漢字自動標註粵拼嘅 Chrome、Firefox 同 Edge 擴充功能，係學習粵拼同粵語嘅強大工具。
+為網頁上的粵語標註粵拼，並可用右鍵或快捷鍵朗讀、翻譯選取的文字。
+Jyutping on Cantonese web pages, plus Cantonese read-aloud and translation of selected text.
 
-A browser extension for Google Chrome, Mozilla Firefox, and Microsoft Edge that adds Cantonese pronunciation (Jyutping) on Chinese characters, a powerful tool for learning Cantonese and Jyutping.
+> 本專案修改自 [CanCLID/inject-jyutping](https://github.com/CanCLID/inject-jyutping)（BSD 2-Clause）。
+> 粵拼資料來自 [to-jyutping](https://github.com/CanCLID/to-jyutping)。本專案並非 CanCLID 官方產品。
+> Forked from CanCLID/inject-jyutping (BSD 2-Clause). Not an official CanCLID product.
 
-<h2>Install <ruby>安<rt>on1</rt></ruby> <ruby>裝<rt>zong1</rt></ruby></h2>
+## 功能
 
--   [Chrome Web Store](https://chrome.google.com/webstore/detail/inject-jyutping/lfgpgjkjglogbndlkikjgbbfoiofbdjp)
--   [Firefox Browser Add-On](https://addons.mozilla.org/firefox/addon/inject-jyutping/)
+- **自動判斷粵語網頁**：語言標籤為 `yue`、`zh-HK`、`zh-MO` 時開啟；`zh-TW`、`zh-CN`、`zh-Hans` 不開啟；其他情況（沒有標籤、`zh`、`en`…）看內容中粵語口語特有字是否 ≥ 5 個且 ≥ 2%。內容晚載入的網頁會持續判斷。也可設為「強迫開啟」或「關閉」。
+- **單一網站設定**：工具列視窗可設「一律開啟／一律不開啟」，並顯示本頁的判斷理由。
+- **不重複標註**：網頁已附粵拼（如「海(hoi2)」、成串拼音、`<ruby>`）時不再標註。
+- **粵拼位置**：文字上方或下方，即時切換。
+- **朗讀**：右鍵或快捷鍵（Windows/Linux `Alt+S`，Mac `Control+S`），使用 `chrome.tts`。
+- **翻譯**：右鍵或快捷鍵（Windows/Linux `Alt+W`，Mac `Control+W`），顯示原文＋粵拼＋翻譯；16 種目標語言。第一次使用前徵求同意。
 
-<h2>Preview <ruby>預<rt>jyu6</rt></ruby> <ruby>覽<rt>laam5</rt></ruby></h2>
+## 開發
 
-![Demo](./demo.jpg)
-
-<h2>Development <ruby>開<rt>hoi1</rt></ruby> <ruby>發<rt>faat3</rt></ruby></h2>
-
-執行以下命令：
-
-Run the following command:
-
-```sh
-npm i
-npm start
+```bash
+npm ci
+npm run build   # 輸出在 dist/；chrome://extensions →「載入未封裝項目」選 dist/
 ```
 
-再去瀏覽器「擴充功能」頁撳「載入未封裝項目」並揀選 `dist` 資料夾。
+- 判斷邏輯：`src/content_scripts/detect.ts`
+- 翻譯目標語言清單：`src/settings.ts` 的 `LANGUAGES`
+- 打包時會自動把 `LICENSE` 與 `THIRD_PARTY_NOTICES.txt` 放進 `dist/`（BSD-2 第 2 條要求）。
 
-And navigate to the browser “Extensions” page, click “Load Unpacked” and select the `dist` folder.
+## 隱私
 
-要產生用於發佈嘅版本，請執行：
+見 [PRIVACY.md](PRIVACY.md)。
 
-To generate a production build, run:
+## 授權
 
-```sh
-npm run build
-```
+BSD 2-Clause，見 [LICENSE](LICENSE)；第三方元件見 [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt)。

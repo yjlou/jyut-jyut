@@ -3,10 +3,10 @@
         "message": "ja"
     },
     "extensionName": {
-        "message": "粤拼を注入"
+        "message": "Jyut Jyut"
     },
     "extensionDescription": {
-        "message": "漢字に広東語の発音（粤拼）を付けます。"
+        "message": "ウェブページの広東語に粵拼（Jyutping）を表示し、選択したテキストの読み上げと翻訳ができます。"
     },
     "contextMenuItemDoInjectJyutping": {
         "message": "粤拼を注入"

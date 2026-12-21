@@ -3,10 +3,10 @@
         "message": "zh-TW"
     },
     "extensionName": {
-        "message": "注入粵拼"
+        "message": "閱粵伴讀"
     },
     "extensionDescription": {
-        "message": "為漢字標註粵語發音（粵拼）。"
+        "message": "為網頁上的粵語標註粵拼，並可朗讀、翻譯選取的文字。"
     },
     "contextMenuItemDoInjectJyutping": {
         "message": "注入粵拼"

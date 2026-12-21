@@ -3,10 +3,10 @@
         "message": "ko"
     },
     "extensionName": {
-        "message": "월병(粵拼)을 주입"
+        "message": "Jyut Jyut"
     },
     "extensionDescription": {
-        "message": "한자에 광동어의 발음(월병/粵拼)을 붙인다."
+        "message": "웹 페이지의 광둥어에 월어 병음(Jyutping)을 표시하고, 선택한 텍스트를 읽어 주고 번역합니다."
     },
     "contextMenuItemDoInjectJyutping": {
         "message": "월병(粵拼)을 주입"

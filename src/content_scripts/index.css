@@ -11,3 +11,12 @@ ruby.inject-jyutping > rt::after {
     content: attr(data-content);
     font-family: Segoe UI;
 }
+
+/* 粵拼位置（由設定切換） */
+ruby.inject-jyutping {
+    ruby-position: over;
+}
+
+html[data-inject-jyutping-position='under'] ruby.inject-jyutping {
+    ruby-position: under;
+}

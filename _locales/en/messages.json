@@ -3,10 +3,10 @@
         "message": "en"
     },
     "extensionName": {
-        "message": "Inject Jyutping"
+        "message": "Jyut Jyut"
     },
     "extensionDescription": {
-        "message": "Add Cantonese pronunciation (Jyutping) on Chinese characters."
+        "message": "Read Cantonese with Jyutping on any web page, plus read-aloud and translation of selected text."
     },
     "contextMenuItemDoInjectJyutping": {
         "message": "Inject Jyutping"

@@ -6,21 +6,30 @@
     </head>
     <body>
         <div id="container">
-            <div id="auto-inject">
-                <div id="auto-inject-text">
-                    <div lang="yue" id="auto-inject-cantonese-text">
-                        <ruby>自<rp>(</rp><rt lang="yue-Latn">zi6</rt><rp>)</rp></ruby
-                        ><ruby>動<rp>(</rp><rt lang="yue-Latn">dung6</rt><rp>)</rp></ruby
-                        ><ruby>注<rp>(</rp><rt lang="yue-Latn">zyu3</rt><rp>)</rp></ruby
-                        ><ruby>入<rp>(</rp><rt lang="yue-Latn">jap6</rt><rp>)</rp></ruby>
-                    </div>
-                    <div id="auto-inject-native-text"></div>
-                </div>
-                <label id="auto-inject-switch">
-                    <input id="auto-inject-checkbox" type="checkbox" />
-                    <span id="auto-inject-slider"></span>
+            <fieldset id="inject-mode">
+                <legend>整頁注入粵拼</legend>
+                <label>
+                    <input type="radio" name="injectMode" value="auto" />
+                    <span><b>自動判斷</b><small>依語言標籤與內容判斷是不是粵語網頁</small></span>
                 </label>
+                <label>
+                    <input type="radio" name="injectMode" value="force" />
+                    <span><b>強迫開啟</b><small>所有網頁都開啟</small></span>
+                </label>
+                <label>
+                    <input type="radio" name="injectMode" value="off" />
+                    <span><b>關閉</b><small>永遠不開啟</small></span>
+                </label>
+            </fieldset>
+            <div id="site-row">
+                <span id="site-label">此網站</span>
+                <select id="site-select">
+                    <option value="">跟隨上方設定</option>
+                    <option value="on">一律開啟</option>
+                    <option value="off">一律不開啟</option>
+                </select>
             </div>
+            <div id="page-detection"></div>
             <div id="contour-display">
                 <div id="contour-display-text">
                     <div lang="yue" id="contour-display-cantonese-text">
@@ -36,7 +45,15 @@
                     <span id="contour-display-slider"></span>
                 </label>
             </div>
+            <div id="position-row">
+                <span>粵拼位置</span>
+                <select id="position-select">
+                    <option value="over">文字上方</option>
+                    <option value="under">文字下方</option>
+                </select>
+            </div>
             <div id="refresh-prompt-text"></div>
+            <a id="open-options" href="#">更多設定（翻譯語言、朗讀語音、快捷鍵）…</a>
         </div>
     </body>
 </html>

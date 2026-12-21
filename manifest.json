@@ -1,17 +1,23 @@
 {
     "manifest_version": 3,
     "name": "__MSG_extensionName__",
-    "version": "0.5.1",
+    "version": "2.0.0",
     "description": "__MSG_extensionDescription__",
     "icons": {
+        "16": "icons/16.png",
+        "32": "icons/32.png",
         "48": "icons/48.png",
         "96": "icons/96.png",
         "128": "icons/128.png"
     },
     "content_scripts": [
         {
-            "matches": ["<all_urls>"],
-            "js": ["src/content_scripts/index.ts"],
+            "matches": [
+                "<all_urls>"
+            ],
+            "js": [
+                "src/content_scripts/index.ts"
+            ],
             "all_frames": true,
             "run_at": "document_end"
         }
@@ -20,16 +26,43 @@
         "service_worker": "src/background_scripts/index.ts",
         "type": "module"
     },
-    "permissions": ["contextMenus", "storage"],
+    "permissions": [
+        "contextMenus",
+        "storage",
+        "tts",
+        "scripting"
+    ],
     "default_locale": "en",
     "action": {
-        "default_icon": "icons/96.png",
+        "default_icon": {
+            "16": "icons/16.png",
+            "32": "icons/32.png",
+            "48": "icons/48.png"
+        },
         "default_title": "__MSG_extensionName__",
         "default_popup": "src/popup/index.html"
     },
-    "browser_specific_settings": {
-        "gecko": {
-            "id": "{6fbd51fa-0351-444c-ad29-4347c038650f}"
+    "host_permissions": [
+        "<all_urls>"
+    ],
+    "options_ui": {
+        "page": "src/options/index.html",
+        "open_in_tab": true
+    },
+    "commands": {
+        "speak-selection": {
+            "suggested_key": {
+                "default": "Alt+S",
+                "mac": "MacCtrl+S"
+            },
+            "description": "用粵語唸出選取的文字"
+        },
+        "translate-selection": {
+            "suggested_key": {
+                "default": "Alt+W",
+                "mac": "MacCtrl+W"
+            },
+            "description": "翻譯選取的文字"
         }
     }
 }
